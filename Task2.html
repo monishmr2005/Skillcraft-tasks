@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch</title>
+  <style>
+    body {
+      font-family: "Arial", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #fff;
+      color: #000;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .stopwatch {
+      border: 1px solid #000;
+      padding: 20px 30px;
+      border-radius: 10px;
+      text-align: center;
+      width: 300px;
+    }
+
+    .time {
+      font-size: 2.5em;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: 1px solid #000;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1em;
+      background: none;
+    }
+
+    button:hover {
+      background: #f0f0f0;
+    }
+
+    .laps {
+      max-height: 150px;
+      overflow-y: auto;
+      text-align: left;
+      margin-top: 10px;
+      font-size: 0.9em;
+    }
+
+    .laps p {
+      margin: 5px 0;
+      padding: 5px 10px;
+      border: 1px solid #000;
+      border-radius: 4px;
+      background: none;
+    }
+  </style>
+</head>
+<body>
+  <h1> Stopwatch</h1>
+  <div class="stopwatch">
+    <div class="time" id="display">00:00:00</div>
+    <div class="buttons">
+      <button onclick="start()">Start</button>
+      <button onclick="pause()">Pause</button>
+      <button onclick="reset()">Reset</button>
+      <button onclick="lap()">Lap</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime, updatedTime, difference, timerInterval;
+    let running = false;
+    let lapCount = 0;
+
+    function updateDisplay() {
+      updatedTime = new Date().getTime();
+      difference = updatedTime - startTime;
+
+      let hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      let minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      let seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      hours = (hours < 10) ? "0" + hours : hours;
+      minutes = (minutes < 10) ? "0" + minutes : minutes;
+      seconds = (seconds < 10) ? "0" + seconds : seconds;
+
+      document.getElementById("display").innerText = hours + ":" + minutes + ":" + seconds;
+    }
+
+    function start() {
+      if (!running) {
+        startTime = new Date().getTime() - (difference || 0);
+        timerInterval = setInterval(updateDisplay, 1000);
+        running = true;
+      }
+    }
+
+    function pause() {
+      clearInterval(timerInterval);
+      running = false;
+    }
+
+    function reset() {
+    //   clearInterval(timerInterval);
+    //   running = false;
+      difference = 0;
+      document.getElementById("display").innerText = "00:00:00";
+      document.getElementById("laps").innerHTML = "";
+      lapCount = 0;
+    }
+
+    function lap() {
+      if (running) {
+        lapCount++;
+        let lapTime = document.getElementById("display").innerText;
+        let lapRecord = document.createElement("p");
+        lapRecord.innerText = "Lap " + lapCount + ": " + lapTime;
+        document.getElementById("laps").appendChild(lapRecord);
+      }
+    }
+  </script>
+</body>
+</html>
